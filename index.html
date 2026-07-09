@@ -1,0 +1,1240 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AnsemHood $ANSEMHOOD</title>
+    <meta
+      name="description"
+      content="AnsemHood doesn't steal gold... he steals liquidity from the bears. 🐻📉"
+    />
+
+    <!-- ═══════════════════════════════════════════════════════════════════
+     Fonts + Icon library (Font Awesome brand icons: X, Telegram, etc.)
+     ═══════════════════════════════════════════════════════════════════ -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bangers&family=Luckiest+Guy&family=Poppins:wght@400;600;800&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
+    <link rel="icon" href="logo.png" />
+
+    <style>
+      /* ══════════════════════════════════════════════════════════════════════
+   AnsemHood — Comic / Puzzle-Board single-screen site
+   Palette pulled straight from the key art (forest green + toxic lime + gold)
+   ══════════════════════════════════════════════════════════════════════ */
+      :root {
+        --ink: #0c1405;
+        --forest: #1c3009;
+        --forest-2: #24400c;
+        --lime: #8fd11a;
+        --lime-hot: #b6ff2e;
+        --gold: #d9a72c;
+        --gold-2: #f2c94c;
+        --paper: #f4f0dd;
+        --outline: #0a1103;
+        --gap: 14px;
+        --radius: 22px;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html,
+      body {
+        height: 100%;
+      }
+      body {
+        font-family: "Poppins", sans-serif;
+        color: var(--paper);
+        background: #06100a;
+        overflow: hidden; /* one-screen: no page scroll on desktop */
+        -webkit-font-smoothing: antialiased;
+      }
+
+      /* ── App-wide leafy/halftone background ──────────────────────────────── */
+      .stage {
+        position: fixed;
+        inset: 0;
+        background: radial-gradient(
+            120% 90% at 15% 0%,
+            rgba(143, 209, 26, 0.16),
+            transparent 55%
+          ),
+          radial-gradient(
+            120% 90% at 100% 100%,
+            rgba(217, 167, 44, 0.16),
+            transparent 55%
+          ),
+          linear-gradient(160deg, #0a1607 0%, #0d1e08 45%, #060f07 100%);
+      }
+      .stage::before {
+        /* halftone comic dots */
+        content: "";
+        position: absolute;
+        inset: 0;
+        opacity: 0.3;
+        mix-blend-mode: overlay;
+        background-image: radial-gradient(
+          rgba(255, 255, 255, 0.55) 1.1px,
+          transparent 1.3px
+        );
+        background-size: 16px 16px;
+      }
+      .stage::after {
+        /* faint hero art baked into the deep background */
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: url("hero.png") center/cover no-repeat;
+        opacity: 0.06;
+        filter: saturate(1.2) contrast(1.05);
+      }
+
+      /* ── Top brand bar ───────────────────────────────────────────────────── */
+      .topbar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 40;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 22px;
+        pointer-events: none;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        pointer-events: auto;
+      }
+      .brand img {
+        width: 52px;
+        height: 52px;
+        border-radius: 50%;
+        border: 3px solid var(--outline);
+        box-shadow: 0 0 0 3px var(--lime), 4px 4px 0 var(--outline);
+        background: #0c1405;
+      }
+      .brand .name {
+        font-family: "Bangers", cursive;
+        font-size: 1.8rem;
+        letter-spacing: 1.5px;
+        line-height: 0.9;
+        color: var(--gold-2);
+        -webkit-text-stroke: 2px var(--outline);
+        text-shadow: 3px 3px 0 var(--outline);
+      }
+      .brand .name small {
+        display: block;
+        font-size: 0.85rem;
+        color: var(--lime-hot);
+        letter-spacing: 3px;
+      }
+
+      .socials {
+        display: flex;
+        gap: 10px;
+        pointer-events: auto;
+      }
+      .soc {
+        width: 44px;
+        height: 44px;
+        display: grid;
+        place-items: center;
+        border-radius: 14px;
+        font-size: 1.15rem;
+        color: var(--ink);
+        background: var(--lime);
+        border: 3px solid var(--outline);
+        box-shadow: 3px 3px 0 var(--outline);
+        text-decoration: none;
+        transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.2s;
+      }
+      .soc:hover {
+        transform: translate(-2px, -2px);
+        box-shadow: 5px 5px 0 var(--outline);
+        background: var(--gold-2);
+      }
+      .soc.dex {
+        background: #111;
+      }
+      .soc.dex i,
+      .soc.dex svg {
+        color: var(--lime-hot);
+      }
+      .soc.pump {
+        background: var(--gold-2);
+      }
+
+      /* ══════════════════════════════════════════════════════════════════════
+   THE PUZZLE BOARD — one screen, split into interlocking comic panels,
+   tilted in 3D so it reads like a game board of shards.
+   ══════════════════════════════════════════════════════════════════════ */
+      .board-wrap {
+        position: fixed;
+        inset: 0;
+        z-index: 10;
+        display: grid;
+        place-items: center;
+        perspective: 1700px;
+        padding: 88px 26px 74px;
+      }
+      .board {
+        width: min(1180px, 94vw);
+        height: min(760px, 84vh);
+        display: grid;
+        gap: var(--gap);
+        grid-template-columns: repeat(6, 1fr);
+        grid-template-rows: repeat(4, 1fr);
+        grid-template-areas:
+          "hero hero hero hero about about"
+          "hero hero hero hero about about"
+          "hero hero hero hero buy   buy"
+          "chart chart join join join join";
+        transform: rotateX(9deg) rotateY(-8deg) rotateZ(-1deg);
+        transform-style: preserve-3d;
+        transition: transform 0.6s cubic-bezier(0.2, 0.9, 0.25, 1);
+      }
+      .board-wrap:hover .board {
+        transform: rotateX(5deg) rotateY(-4deg);
+      }
+
+      /* ── A puzzle piece ──────────────────────────────────────────────────── */
+      .piece {
+        position: relative;
+        cursor: pointer;
+        overflow: hidden;
+        border: 4px solid var(--outline);
+        border-radius: var(--radius);
+        background: linear-gradient(160deg, var(--forest), var(--forest-2));
+        box-shadow: 10px 12px 0 rgba(6, 12, 4, 0.55),
+          inset 0 0 0 3px rgba(182, 255, 46, 0.18);
+        transform: translateZ(0);
+        transition: transform 0.25s cubic-bezier(0.2, 0.9, 0.25, 1),
+          box-shadow 0.25s, filter 0.25s;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+      }
+      .piece:hover {
+        transform: translateZ(60px) scale(1.02);
+        box-shadow: 16px 20px 0 rgba(6, 12, 4, 0.6),
+          inset 0 0 0 3px var(--lime-hot);
+        filter: brightness(1.08);
+        z-index: 5;
+      }
+      /* the "knobs" that sell the jigsaw look */
+      .piece::after {
+        content: "";
+        position: absolute;
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        top: -15px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: var(--lime);
+        border: 4px solid var(--outline);
+        z-index: 3;
+      }
+      .piece.p-hero,
+      .piece.p-join {
+        border-radius: calc(var(--radius) + 6px);
+      }
+
+      .piece .bg {
+        position: absolute;
+        inset: 0;
+        background-size: cover;
+        background-position: center;
+        z-index: 0;
+      }
+      .piece .shade {
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        background: linear-gradient(
+          0deg,
+          rgba(6, 12, 4, 0.94) 8%,
+          rgba(6, 12, 4, 0.35) 55%,
+          rgba(6, 12, 4, 0.15) 100%
+        );
+      }
+      .piece .cap {
+        position: relative;
+        z-index: 2;
+        padding: 16px 18px;
+      }
+      .piece .kick {
+        font-family: "Bangers", cursive;
+        letter-spacing: 2px;
+        color: var(--lime-hot);
+        font-size: 0.95rem;
+      }
+      .piece .ttl {
+        font-family: "Luckiest Guy", cursive;
+        font-size: clamp(1.3rem, 2.4vw, 2.2rem);
+        line-height: 1;
+        color: var(--gold-2);
+        -webkit-text-stroke: 2px var(--outline);
+        text-shadow: 3px 3px 0 var(--outline);
+      }
+      .piece .sub {
+        font-size: 0.82rem;
+        opacity: 0.9;
+        margin-top: 4px;
+        max-width: 90%;
+      }
+      .piece .tag {
+        position: absolute;
+        top: 14px;
+        right: 14px;
+        z-index: 2;
+        font-family: "Bangers", cursive;
+        letter-spacing: 1px;
+        font-size: 0.8rem;
+        background: var(--gold-2);
+        color: var(--ink);
+        padding: 3px 10px;
+        border: 3px solid var(--outline);
+        border-radius: 20px;
+        box-shadow: 2px 2px 0 var(--outline);
+      }
+
+      .p-hero {
+        grid-area: hero;
+      }
+      .p-hero .bg {
+        background-image: url("main.png");
+        opacity: 0.9;
+      }
+      .p-about {
+        grid-area: about;
+      }
+      .p-about .bg {
+        background-image: url("about.png");
+        opacity: 0.85;
+      }
+      .p-buy {
+        grid-area: buy;
+      }
+      .p-buy .bg {
+        background-image: url("howtobuy.png");
+        opacity: 0.88;
+      }
+      .p-chart {
+        grid-area: chart;
+      }
+      .p-chart .bg {
+        background-image: url("chart.png");
+        opacity: 0.9;
+      }
+      .p-join {
+        grid-area: join;
+      }
+      .p-join .bg {
+        background-image: url("banner.png");
+        opacity: 0.95;
+      } /* banner ONLY here */
+      .p-join .shade {
+        background: linear-gradient(
+          90deg,
+          rgba(6, 12, 4, 0.9) 0%,
+          rgba(6, 12, 4, 0.25) 55%,
+          transparent 100%
+        );
+      }
+
+      /* hero piece special hint */
+      .p-hero .ttl {
+        font-size: clamp(2rem, 4.2vw, 3.6rem);
+      }
+      .p-hero .cta-hint {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 10px;
+        font-family: "Bangers", cursive;
+        letter-spacing: 1px;
+        font-size: 1rem;
+        color: var(--ink);
+        background: var(--lime-hot);
+        padding: 6px 14px;
+        border: 3px solid var(--outline);
+        border-radius: 30px;
+        box-shadow: 3px 3px 0 var(--outline);
+      }
+
+      /* mini ticker on chart tile */
+      .p-chart .cap {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+
+      /* ══════════════════════════════════════════════════════════════════════
+   MODAL — clicking a piece zooms it up to the full comic panel
+   ══════════════════════════════════════════════════════════════════════ */
+      .modal {
+        position: fixed;
+        inset: 0;
+        z-index: 60;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 26px;
+        background: rgba(4, 9, 4, 0.72);
+        backdrop-filter: blur(6px);
+      }
+      .modal.open {
+        display: flex;
+        animation: fade 0.25s ease;
+      }
+      @keyframes fade {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+      .sheet {
+        width: min(860px, 96vw);
+        max-height: 90vh;
+        overflow: auto;
+        background: linear-gradient(165deg, var(--forest), #132305);
+        border: 5px solid var(--outline);
+        border-radius: 26px;
+        box-shadow: 14px 16px 0 rgba(4, 9, 4, 0.7);
+        position: relative;
+        animation: pop 0.35s cubic-bezier(0.2, 1.2, 0.3, 1);
+      }
+      @keyframes pop {
+        from {
+          transform: scale(0.85) translateY(20px);
+          opacity: 0;
+        }
+        to {
+          transform: none;
+          opacity: 1;
+        }
+      }
+      .sheet::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: 20px;
+        pointer-events: none;
+        background-image: radial-gradient(
+          rgba(255, 255, 255, 0.35) 1px,
+          transparent 1.4px
+        );
+        background-size: 15px 15px;
+        opacity: 0.12;
+      }
+      .sheet .head {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 20px 24px 10px;
+      }
+      .sheet .head .badge {
+        width: 56px;
+        height: 56px;
+        border-radius: 14px;
+        border: 3px solid var(--outline);
+        background: var(--lime);
+        color: var(--ink);
+        display: grid;
+        place-items: center;
+        font-size: 1.5rem;
+        box-shadow: 3px 3px 0 var(--outline);
+      }
+      .sheet h2 {
+        font-family: "Luckiest Guy", cursive;
+        font-size: clamp(1.6rem, 4vw, 2.6rem);
+        color: var(--gold-2);
+        -webkit-text-stroke: 2px var(--outline);
+        text-shadow: 3px 3px 0 var(--outline);
+        line-height: 1;
+      }
+      .sheet .head .kick {
+        font-family: "Bangers", cursive;
+        color: var(--lime-hot);
+        letter-spacing: 2px;
+      }
+      .sheet .body {
+        padding: 6px 26px 26px;
+        position: relative;
+        z-index: 2;
+      }
+      .sheet p {
+        line-height: 1.6;
+        margin: 12px 0;
+        color: #eef6dd;
+      }
+      .closeX {
+        position: absolute;
+        top: 14px;
+        right: 16px;
+        z-index: 5;
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+        border: 3px solid var(--outline);
+        background: var(--gold-2);
+        color: var(--ink);
+        font-size: 1.2rem;
+        cursor: pointer;
+        box-shadow: 3px 3px 0 var(--outline);
+        transition: transform 0.1s;
+      }
+      .closeX:hover {
+        transform: translate(-2px, -2px);
+      }
+
+      /* buttons */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        text-decoration: none;
+        cursor: pointer;
+        font-family: "Bangers", cursive;
+        letter-spacing: 1px;
+        font-size: 1.15rem;
+        padding: 12px 22px;
+        border: 4px solid var(--outline);
+        border-radius: 16px;
+        color: var(--ink);
+        background: var(--lime-hot);
+        box-shadow: 5px 5px 0 var(--outline);
+        transition: transform 0.12s, box-shadow 0.12s;
+      }
+      .btn:hover {
+        transform: translate(-2px, -2px);
+        box-shadow: 7px 7px 0 var(--outline);
+      }
+      .btn.gold {
+        background: var(--gold-2);
+      }
+      .btn.ghost {
+        background: #12200a;
+        color: var(--lime-hot);
+      }
+      .btn-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px;
+        margin-top: 18px;
+      }
+
+      /* CA copy box */
+      .ca-box {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 16px;
+        flex-wrap: wrap;
+      }
+      .ca-field {
+        flex: 1;
+        min-width: 220px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        background: #0b1505;
+        border: 3px dashed var(--lime);
+        border-radius: 14px;
+        padding: 12px 14px;
+      }
+      .ca-field code {
+        font-family: monospace;
+        font-size: 0.9rem;
+        color: var(--lime-hot);
+        word-break: break-all;
+      }
+      .copy-btn {
+        border: 3px solid var(--outline);
+        background: var(--gold-2);
+        color: var(--ink);
+        cursor: pointer;
+        font-family: "Bangers", cursive;
+        letter-spacing: 1px;
+        padding: 10px 16px;
+        border-radius: 12px;
+        box-shadow: 3px 3px 0 var(--outline);
+      }
+
+      /* how to buy steps */
+      .steps {
+        display: grid;
+        gap: 14px;
+        margin-top: 8px;
+      }
+      .step {
+        display: flex;
+        gap: 14px;
+        align-items: flex-start;
+        background: rgba(9, 18, 4, 0.6);
+        border: 3px solid var(--outline);
+        border-radius: 16px;
+        padding: 14px 16px;
+      }
+      .step .n {
+        flex: 0 0 auto;
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        font-family: "Luckiest Guy", cursive;
+        font-size: 1.3rem;
+        color: var(--ink);
+        background: var(--lime);
+        border: 3px solid var(--outline);
+        box-shadow: 2px 2px 0 var(--outline);
+      }
+      .step h4 {
+        font-family: "Bangers", cursive;
+        letter-spacing: 1px;
+        font-size: 1.15rem;
+        color: var(--gold-2);
+      }
+      .step p {
+        margin: 2px 0 0;
+        font-size: 0.92rem;
+      }
+
+      /* stats strip */
+      .stats {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 16px;
+      }
+      .stat {
+        flex: 1;
+        min-width: 120px;
+        text-align: center;
+        background: rgba(9, 18, 4, 0.6);
+        border: 3px solid var(--outline);
+        border-radius: 14px;
+        padding: 12px;
+      }
+      .stat b {
+        display: block;
+        font-family: "Luckiest Guy", cursive;
+        font-size: 1.5rem;
+        color: var(--lime-hot);
+      }
+      .stat span {
+        font-size: 0.78rem;
+        letter-spacing: 1px;
+        opacity: 0.85;
+        text-transform: uppercase;
+      }
+
+      /* chart embed */
+      .chart-frame {
+        width: 100%;
+        height: min(56vh, 460px);
+        border: 4px solid var(--outline);
+        border-radius: 16px;
+        overflow: hidden;
+        background: #0a0a0a;
+        margin-top: 12px;
+      }
+      .chart-frame iframe {
+        width: 100%;
+        height: 100%;
+        border: 0;
+        display: block;
+      }
+
+      /* join banner inside modal */
+      .join-hero {
+        border-radius: 16px;
+        overflow: hidden;
+        border: 4px solid var(--outline);
+        margin-bottom: 14px;
+        box-shadow: 5px 5px 0 var(--outline);
+      }
+      .join-hero img {
+        width: 100%;
+        display: block;
+      }
+
+      /* footer hint */
+      .hint {
+        position: fixed;
+        bottom: 12px;
+        left: 0;
+        right: 0;
+        z-index: 35;
+        text-align: center;
+        font-family: "Bangers", cursive;
+        letter-spacing: 2px;
+        color: var(--lime);
+        font-size: 0.95rem;
+        pointer-events: none;
+        opacity: 0.85;
+      }
+      .hint span {
+        color: var(--gold-2);
+      }
+
+      /* ── Mobile: puzzle board doesn't fit one screen → become a scroll stack ─ */
+      @media (max-width: 820px) {
+        body {
+          overflow: auto;
+        }
+        .board-wrap {
+          position: static;
+          padding: 84px 14px 30px;
+          perspective: none;
+        }
+        .board {
+          width: 100%;
+          height: auto;
+          grid-template-columns: 1fr;
+          grid-template-rows: none;
+          transform: none !important;
+          grid-template-areas: "hero" "about" "buy" "chart" "join";
+        }
+        .board-wrap:hover .board {
+          transform: none;
+        }
+        .piece {
+          min-height: 210px;
+        }
+        .piece:hover {
+          transform: none;
+        }
+        .hint {
+          display: none;
+        }
+        .topbar {
+          position: sticky;
+          background: rgba(6, 15, 8, 0.85);
+          backdrop-filter: blur(6px);
+        }
+        .brand .name {
+          font-size: 1.4rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="stage"></div>
+
+    <!-- ══════════ TOP BAR ══════════ -->
+    <header class="topbar">
+      <div class="brand">
+        <img src="logo.png" alt="AnsemHood logo" />
+        <div class="name">AnsemHood<small>$ANSEMHOOD</small></div>
+      </div>
+      <nav class="socials">
+        <a
+          class="soc x"
+          id="lnk-x"
+          href="https://x.com/ansemhoodsolana"
+          target="_blank"
+          rel="noopener"
+          title="X / Twitter"
+          ><i class="fa-brands fa-x-twitter"></i
+        ></a>
+        <a
+          class="soc tg"
+          id="lnk-tg"
+          href="https://t.me/ansemhoodsolana"
+          target="_blank"
+          rel="noopener"
+          title="Telegram"
+          ><i class="fa-brands fa-telegram"></i
+        ></a>
+        <a
+          class="soc pump"
+          id="lnk-pump"
+          href="#"
+          target="_blank"
+          rel="noopener"
+          title="pump.fun"
+          ><i class="fa-solid fa-rocket"></i
+        ></a>
+        <a
+          class="soc dex"
+          id="lnk-dex"
+          href="#"
+          target="_blank"
+          rel="noopener"
+          title="DexScreener"
+          ><i class="fa-solid fa-chart-line"></i
+        ></a>
+      </nav>
+    </header>
+
+    <!-- ══════════ THE PUZZLE BOARD ══════════ -->
+    <main class="board-wrap">
+      <section class="board">
+        <article class="piece p-hero" data-modal="m-hero">
+          <div class="bg"></div>
+          <div class="shade"></div>
+          <span class="tag">Solana Legend</span>
+          <div class="cap">
+            <div class="kick">
+              🌲🏹💚 AnsemHood doesn't steal gold... he steals liquidity from
+              the bears. 🐻📉
+            </div>
+            <div class="ttl">Ansem<br />Hood</div>
+            <span class="cta-hint"
+              ><i class="fa-solid fa-hand-pointer"></i> Click a piece</span
+            >
+          </div>
+        </article>
+
+        <article class="piece p-about" data-modal="m-about">
+          <div class="bg"></div>
+          <div class="shade"></div>
+          <div class="cap">
+            <div class="kick">The Legend</div>
+            <div class="ttl">About</div>
+          </div>
+        </article>
+
+        <article class="piece p-buy" data-modal="m-buy">
+          <div class="bg"></div>
+          <div class="shade"></div>
+          <div class="cap">
+            <div class="kick">Grab the loot</div>
+            <div class="ttl">How&nbsp;to&nbsp;Buy</div>
+            <div class="sub">SOL → PumpSwap → $ANSEMHOOD</div>
+          </div>
+        </article>
+
+        <article class="piece p-chart" data-modal="m-chart">
+          <div class="bg"></div>
+          <div class="shade"></div>
+          <div class="cap">
+            <div class="kick">Live on Solana</div>
+            <div class="ttl">Chart</div>
+            <div class="sub">DexScreener embed →</div>
+          </div>
+        </article>
+
+        <article class="piece p-join" data-modal="m-join">
+          <div class="bg"></div>
+          <div class="shade"></div>
+          <div class="cap">
+            <div class="kick">Ride with the army</div>
+            <div class="ttl">Join&nbsp;Us</div>
+            <div class="sub">Collect ANSEM. Rise together.</div>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <div class="hint">Tap the panels to open each chapter</div>
+
+    <!-- ══════════ MODALS ══════════ -->
+    <!-- HERO -->
+    <div class="modal" id="m-hero">
+      <div class="sheet">
+        <button class="closeX" data-close>
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+        <div class="head">
+          <div class="badge"><i class="fa-solid fa-crown"></i></div>
+          <div><h2>AnsemHood</h2></div>
+        </div>
+        <div class="body">
+          <p>
+            <strong
+              >🌲🏹💚 AnsemHood doesn't steal gold... he steals liquidity from
+              the bears. 🐻📉</strong
+            >
+          </p>
+          <p>
+            A modern legend inspired by the timeless spirit of Robin Hood —
+            reimagined for the world of crypto. Instead of gold, he spreads
+            <strong>ANSEM</strong> to the people, rewarding loyal believers and
+            building a community driven by conviction, generosity, and shared
+            success.
+          </p>
+          <div class="stats">
+            <div class="stat"><b>100%</b><span>For the people</span></div>
+            <div class="stat"><b>0%</b><span>Team greed</span></div>
+            <div class="stat"><b>∞</b><span>Conviction</span></div>
+          </div>
+          <div class="btn-row">
+            <a class="btn" id="buy-hero" href="#" target="_blank" rel="noopener"
+              ><i class="fa-solid fa-cart-shopping"></i> Buy on PumpSwap</a
+            >
+            <a
+              class="btn gold"
+              id="chart-hero"
+              href="#"
+              target="_blank"
+              rel="noopener"
+              ><i class="fa-solid fa-chart-line"></i> View Chart</a
+            >
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ABOUT -->
+    <div class="modal" id="m-about">
+      <div class="sheet">
+        <button class="closeX" data-close>
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+        <div class="head">
+          <div class="badge"><i class="fa-solid fa-book-open"></i></div>
+          <div>
+            <div class="kick">Sharing wealth · Building legends</div>
+            <h2>The Legend</h2>
+          </div>
+        </div>
+        <div class="body">
+          <p>
+            AnsemHood is a modern legend inspired by the timeless spirit of
+            Robin Hood, reimagined for the world of crypto. Instead of gold, he
+            spreads ANSEM to the people, rewarding loyal believers and building
+            a community driven by conviction, generosity, and shared success.
+          </p>
+          <p>
+            Every supporter becomes part of a movement where strength comes from
+            unity, long-term vision, and helping one another grow. AnsemHood
+            stands for fairness, courage, and the belief that the greatest
+            treasure is a community that rises together.
+          </p>
+          <p>
+            <strong
+              >Join the adventure, collect ANSEM, and ride toward the future
+              with the AnsemHood army.</strong
+            >
+          </p>
+          <div class="btn-row">
+            <a
+              class="btn ghost"
+              id="x-about"
+              href="https://x.com/ansemhoodsolana"
+              target="_blank"
+              rel="noopener"
+              ><i class="fa-brands fa-x-twitter"></i> Follow the tale</a
+            >
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HOW TO BUY -->
+    <div class="modal" id="m-buy">
+      <div class="sheet">
+        <button class="closeX" data-close>
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+        <div class="head">
+          <div class="badge"><i class="fa-solid fa-sack-dollar"></i></div>
+          <div>
+            <div class="kick">Four arrows to the target</div>
+            <h2>How to Buy</h2>
+          </div>
+        </div>
+        <div class="body">
+          <div class="steps">
+            <div class="step">
+              <div class="n">1</div>
+              <div>
+                <h4>Get a Solana wallet</h4>
+                <p>Install Phantom or Solflare and top it up with some SOL.</p>
+              </div>
+            </div>
+            <div class="step">
+              <div class="n">2</div>
+              <div>
+                <h4>Copy the contract</h4>
+                <p>
+                  Grab the official $ANSEMHOOD CA below — never trust a random
+                  address.
+                </p>
+              </div>
+            </div>
+            <div class="step">
+              <div class="n">3</div>
+              <div>
+                <h4>Swap on PumpSwap</h4>
+                <p>
+                  Open PumpSwap, paste the CA, and trade your SOL for
+                  $ANSEMHOOD.
+                </p>
+              </div>
+            </div>
+            <div class="step">
+              <div class="n">4</div>
+              <div>
+                <h4>Ride with the army</h4>
+                <p>
+                  Hold, share ANSEM, and join the movement on X &amp; Telegram.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="ca-box">
+            <div class="ca-field">
+              <i
+                class="fa-solid fa-shield-halved"
+                style="color: var(--lime)"
+              ></i>
+              <code id="ca-text">CONTRACT ADDRESS — PASTE ON LAUNCH</code>
+            </div>
+            <button class="copy-btn" id="copy-ca">
+              <i class="fa-regular fa-copy"></i> COPY
+            </button>
+          </div>
+
+          <div class="btn-row">
+            <a class="btn" id="buy-main" href="#" target="_blank" rel="noopener"
+              ><i class="fa-solid fa-bolt"></i> Buy on PumpSwap</a
+            >
+            <a
+              class="btn gold"
+              id="pump-main"
+              href="#"
+              target="_blank"
+              rel="noopener"
+              ><i class="fa-solid fa-rocket"></i> pump.fun page</a
+            >
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CHART (DexScreener embed only) -->
+    <div class="modal" id="m-chart">
+      <div class="sheet">
+        <button class="closeX" data-close>
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+        <div class="head">
+          <div class="badge"><i class="fa-solid fa-chart-line"></i></div>
+          <div>
+            <div class="kick">Live on Solana · DexScreener</div>
+            <h2>Chart</h2>
+          </div>
+        </div>
+        <div class="body">
+          <div class="chart-frame">
+            <iframe
+              id="dex-embed"
+              src="about:blank"
+              title="DexScreener chart"
+              loading="lazy"
+            ></iframe>
+          </div>
+          <div class="btn-row">
+            <a
+              class="btn gold"
+              id="dex-open"
+              href="#"
+              target="_blank"
+              rel="noopener"
+              ><i class="fa-solid fa-arrow-up-right-from-square"></i> Open on
+              DexScreener</a
+            >
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- JOIN US (banner png lives here) -->
+    <div class="modal" id="m-join">
+      <div class="sheet">
+        <button class="closeX" data-close>
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+        <div class="body">
+          <div class="join-hero">
+            <img src="banner.png" alt="AnsemHood banner" />
+          </div>
+          <div class="head" style="padding-left: 0">
+            <div class="badge"><i class="fa-solid fa-people-group"></i></div>
+            <div>
+              <div class="kick">Strength comes from unity</div>
+              <h2>Join the Army</h2>
+            </div>
+          </div>
+          <p>
+            The greatest treasure is a community that rises together. Follow the
+            movement, share ANSEM with your people, and ride toward the future
+            with the AnsemHood army.
+          </p>
+          <div class="btn-row">
+            <a
+              class="btn"
+              href="https://x.com/ansemhoodsolana"
+              target="_blank"
+              rel="noopener"
+              ><i class="fa-brands fa-x-twitter"></i> X / Twitter</a
+            >
+            <a
+              class="btn gold"
+              href="https://t.me/ansemhoodsolana"
+              target="_blank"
+              rel="noopener"
+              ><i class="fa-brands fa-telegram"></i> Telegram</a
+            >
+            <a
+              class="btn ghost"
+              id="pump-join"
+              href="#"
+              target="_blank"
+              rel="noopener"
+              ><i class="fa-solid fa-rocket"></i> pump.fun</a
+            >
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      /* ══════════════════════════════════════════════════════════════════════
+   ▓▓▓  PATCH HERE — ONE PLACE FOR EVERYTHING  ▓▓▓
+   On launch, paste your two values below. Every link on the site
+   (pump.fun, PumpSwap buy, DexScreener chart + embed) updates at once.
+   ══════════════════════════════════════════════════════════════════════ */
+      const CONFIG = {
+        CA: "HoctZ3uZg4CGT1YSHB7zk18fvTYvnoYsekGpSXjJpump", // ← Solana contract address (token mint). Drives pump.fun + PumpSwap buy.
+        PAIR: "ETeDn8ynSFNqmFU4v6NY5THpp9masFzKsq1WAv2MSHTz", // ← DexScreener pair address. Drives the chart + embed.
+        //    Tip: leave PAIR blank to fall back to CA on DexScreener.
+      };
+
+      /* ── link builders ──────────────────────────────────────────────────── */
+      const SOL = "So11111111111111111111111111111111111111112";
+      function buildLinks() {
+        const ca = (CONFIG.CA || "").trim();
+        const pair = (CONFIG.PAIR || "").trim() || ca;
+
+        const pumpswap = ca
+          ? `https://swap.pump.fun/?input=${SOL}&output=${ca}`
+          : "https://swap.pump.fun/";
+        const pumpfun = ca
+          ? `https://pump.fun/coin/${ca}`
+          : "https://pump.fun/";
+        const dexUrl = pair
+          ? `https://dexscreener.com/solana/${pair}`
+          : "https://dexscreener.com/solana";
+        const dexEmbed = pair
+          ? `https://dexscreener.com/solana/${pair}?embed=1&theme=dark&trades=0&info=0`
+          : "";
+
+        // buy / pumpswap
+        ["buy-hero", "buy-main"].forEach((id) => setHref(id, pumpswap));
+        // pump.fun
+        ["lnk-pump", "pump-main", "pump-join"].forEach((id) =>
+          setHref(id, pumpfun)
+        );
+        // dexscreener
+        ["chart-hero", "dex-open", "lnk-dex"].forEach((id) =>
+          setHref(id, dexUrl)
+        );
+
+        // contract text
+        const caText = document.getElementById("ca-text");
+        if (caText)
+          caText.textContent = ca || "CONTRACT ADDRESS — PASTE ON LAUNCH";
+
+        // embed (only loaded when the chart panel opens; store on the frame)
+        const frame = document.getElementById("dex-embed");
+        if (frame) frame.dataset.src = dexEmbed;
+      }
+      function setHref(id, url) {
+        const el = document.getElementById(id);
+        if (el) el.href = url;
+      }
+
+      /* ── modal open / close ─────────────────────────────────────────────── */
+      function openModal(id) {
+        const m = document.getElementById(id);
+        if (!m) return;
+        m.classList.add("open");
+        // lazy-load DexScreener only when the chart opens
+        if (id === "m-chart") {
+          const f = document.getElementById("dex-embed");
+          if (f && f.dataset.src && f.src !== f.dataset.src)
+            f.src = f.dataset.src;
+        }
+      }
+      function closeModals() {
+        document
+          .querySelectorAll(".modal.open")
+          .forEach((m) => m.classList.remove("open"));
+      }
+
+      document.querySelectorAll(".piece").forEach((p) => {
+        p.addEventListener("click", () => openModal(p.dataset.modal));
+      });
+      document
+        .querySelectorAll("[data-close]")
+        .forEach((b) => b.addEventListener("click", closeModals));
+      document.querySelectorAll(".modal").forEach((m) => {
+        m.addEventListener("click", (e) => {
+          if (e.target === m) closeModals();
+        });
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeModals();
+      });
+
+      /* ── copy contract ──────────────────────────────────────────────────── */
+      document
+        .getElementById("copy-ca")
+        ?.addEventListener("click", async () => {
+          const btn = document.getElementById("copy-ca");
+          const ca = (CONFIG.CA || "").trim();
+          if (!ca) {
+            btn.innerHTML = '<i class="fa-solid fa-clock"></i> SOON';
+            setTimeout(
+              () => (btn.innerHTML = '<i class="fa-regular fa-copy"></i> COPY'),
+              1400
+            );
+            return;
+          }
+          try {
+            await navigator.clipboard.writeText(ca);
+            btn.innerHTML = '<i class="fa-solid fa-check"></i> COPIED';
+            setTimeout(
+              () => (btn.innerHTML = '<i class="fa-regular fa-copy"></i> COPY'),
+              1400
+            );
+          } catch (_) {}
+        });
+
+      /* ── subtle parallax on the board (extra puzzle-perspective feel) ───── */
+      const board = document.querySelector(".board");
+      window.addEventListener("mousemove", (e) => {
+        if (window.innerWidth < 821) return;
+        const x = e.clientX / window.innerWidth - 0.5;
+        const y = e.clientY / window.innerHeight - 0.5;
+        board.style.transform = `rotateX(${9 - y * 8}deg) rotateY(${
+          -8 + x * 10
+        }deg) rotateZ(-1deg)`;
+      });
+
+      buildLinks();
+    </script>
+  </body>
+</html>
